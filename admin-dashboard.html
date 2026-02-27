@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Precious School</title>
+
+<script>
+// BLOCK direct access
+if(localStorage.getItem("adminLoggedIn") !== "true"){
+    window.location.href = "log in.html";
+}
+</script>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background:#f4f8fc;
+}
+
+header{
+    background:#1e3a8a;
+    color:white;
+    padding:15px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.dashboard{
+    padding:40px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>Admin Dashboard</div>
+    <button onclick="logout()">Logout</button>
+</header>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Precious School</title>
+
+<script>
+// Block access if not logged in
+if(localStorage.getItem("adminLoggedIn") !== "true"){
+    window.location.href = "log in.html";
+}
+</script>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background:#f4f8fc;
+}
+
+/* Header */
+header{
+    background:#1e3a8a;
+    color:white;
+    padding:15px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header h2{
+    margin:0;
+}
+
+/* Layout */
+.dashboard{
+    padding:40px;
+    max-width:1000px;
+    margin:auto;
+}
+
+/* Card */
+.card{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    margin-bottom:30px;
+}
+
+/* Form */
+.form-group{
+    margin-bottom:15px;
+}
+
+.form-group label{
+    font-weight:bold;
+    font-size:14px;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1e40af;
+}
+
+/* Table */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th, table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+table th{
+    background:#1e3a8a;
+    color:white;
+}
+
+.delete-btn{
+    background:#dc2626;
+}
+
+.delete-btn:hover{
+    background:#991b1b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Admin Dashboard - Enroll Learners</h2>
+    <button onclick="logout()">Logout</button>
+</header>
+
+<section class="dashboard">
+
+<!-- Enrollment Form -->
+<div class="card">
+    <h3>Enroll New Learner</h3>
+
+    <form id="enrollForm">
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Gender</label>
+            <select id="gender" required>
+                <option value="">Select</option>
+                <option>Male</option>
+                <option>Female</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Grade</label>
+            <select id="grade" required>
+                <option value="">Select</option>
+                <option>Grade 1</option>
+                <option>Grade 2</option>
+                <option>Grade 3</option>
+                <option>Grade 4</option>
+                <option>Grade 5</option>
+                <option>Grade 6</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Parent Contact</label>
+            <input type="text" id="contact" required>
+        </div>
+
+        <button type="submit">Enroll Learner</button>
+    </form>
+</div>
+
+<!-- Learners Table -->
+<div class="card">
+    <h3>Enrolled Learners</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Gender</th>
+                <th>Grade</th>
+                <th>Parent Contact</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentsTable">
+        </tbody>
+    </table>
+</div>
+
+</section>
+
+<script>
+
+// Load saved learners when page opens
+document.addEventListener("DOMContentLoaded", loadStudents);
+
+document.getElementById("enrollForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    var student = {
+        name: document.getElementById("name").value,
+        gender: document.getElementById("gender").value,
+        grade: document.getElementById("grade").value,
+        contact: document.getElementById("contact").value
+    };
+
+    var students = JSON.parse(localStorage.getItem("students")) || [];
+    students.push(student);
+
+    localStorage.setItem("students", JSON.stringify(students));
+
+    this.reset();
+    loadStudents();
+});
+
+// Display students
+function loadStudents(){
+    var table = document.getElementById("studentsTable");
+    table.innerHTML = "";
+
+    var students = JSON.parse(localStorage.getItem("students")) || [];
+
+    students.forEach(function(student, index){
+        var row = `
+            <tr>
+                <td>${student.name}</td>
+                <td>${student.gender}</td>
+                <td>${student.grade}</td>
+                <td>${student.contact}</td>
+                <td>
+                    <button class="delete-btn" onclick="deleteStudent(${index})">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+        table.innerHTML += row;
+    });
+}
+
+// Delete learner
+function deleteStudent(index){
+    var students = JSON.parse(localStorage.getItem("students"));
+    students.splice(index, 1);
+    localStorage.setItem("students", JSON.stringify(students));
+    loadStudents();
+}
+
+// Logout
+function logout(){
+    localStorage.removeItem("adminLoggedIn");
+    window.location.href = "log in.html";
+}
+
+</script>
+
+</body>
+</html>
+<section class="dashboard">
+<div class="card">
+    <h2>Welcome Admin 👋</h2>
+    <p>You can now enroll new learners here.</p>
+</div>
+</section>
+
+<script>
+function logout(){
+    localStorage.removeItem("adminLoggedIn");
+    window.location.href = "log in.html";
+}
+</script>
+
+</body>
+</html>
